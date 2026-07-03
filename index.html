@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FreeCAD Prep Sheet — Learn from A to Z</title>
+<style>
+  :root {
+    --bg: #0f0f10;
+    --panel: #1a1a1c;
+    --panel-2: #202023;
+    --border: #2c2c30;
+    --border-strong: #3a3a3f;
+    --text: #ececec;
+    --text-dim: #9a9a9e;
+    --text-faint: #6a6a6e;
+    --accent: #e07a3f;
+    --easy: #4ec07a;
+    --medium: #e0b13f;
+    --hard: #e0533f;
+    --radius: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 24px 20px 80px; }
+
+  header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .title h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
+  .title p { color: var(--text-dim); font-size: 14px; margin-top: 4px; }
+  .updated { color: var(--text-faint); font-size: 12px; border: 1px solid var(--border); padding: 8px 14px; border-radius: var(--radius); white-space: nowrap; }
+  .reset-btn { background: transparent; border: 1px solid var(--border); color: var(--text-dim); font-size: 13px; padding: 8px 14px; border-radius: var(--radius); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all .15s; }
+  .reset-btn:hover { border-color: var(--border-strong); color: var(--text); }
+
+  .progress-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; margin-top: 24px; display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+  .ring-wrap { display: flex; align-items: center; gap: 16px; }
+  .ring { position: relative; width: 64px; height: 64px; }
+  .ring svg { transform: rotate(-90deg); }
+  .ring-pct { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; }
+  .overall-label { font-size: 14px; color: var(--text-dim); }
+  .overall-count { font-size: 22px; font-weight: 600; }
+  .overall-count span { color: var(--text-faint); font-size: 15px; font-weight: 400; }
+  .stats { display: flex; gap: 24px; margin-left: auto; flex-wrap: wrap; }
+  .stat { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .stat .num { font-weight: 600; }
+  .stat .den { color: var(--text-faint); }
+
+  .section { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; margin-top: 16px; overflow: hidden; }
+  .section-head { display: flex; align-items: center; gap: 12px; padding: 16px 20px; cursor: pointer; user-select: none; }
+  .section-head:hover { background: var(--panel-2); }
+  .chev { color: var(--text-dim); transition: transform .2s; font-size: 12px; width: 12px; }
+  .section.collapsed .chev { transform: rotate(-90deg); }
+  .section-title { font-size: 17px; font-weight: 600; flex: 1; }
+  .section-title .day-tag { font-size: 12px; font-weight: 500; color: var(--accent); background: rgba(224,122,63,.12); padding: 3px 9px; border-radius: 6px; margin-right: 10px; }
+  .mini-bar { width: 120px; height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .mini-bar-fill { height: 100%; background: var(--accent); transition: width .3s; }
+  .section-count { font-size: 13px; color: var(--text-dim); min-width: 48px; text-align: right; }
+
+  .tasks { border-top: 1px solid var(--border); }
+  .section.collapsed .tasks { display: none; }
+  .task { display: flex; align-items: flex-start; gap: 12px; padding: 12px 20px 12px 24px; border-bottom: 1px solid var(--border); transition: background .12s; }
+  .task:last-child { border-bottom: none; }
+  .task:hover { background: var(--panel-2); }
+  .cb { appearance: none; width: 18px; height: 18px; border: 1.5px solid var(--border-strong); border-radius: 5px; cursor: pointer; flex-shrink: 0; margin-top: 2px; position: relative; transition: all .15s; }
+  .cb:hover { border-color: var(--accent); }
+  .cb:checked { background: var(--accent); border-color: var(--accent); }
+  .cb:checked::after { content: "✓"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; font-weight: 700; }
+  .task-body { flex: 1; }
+  .task-title { font-size: 14.5px; transition: color .15s; }
+  .task.done .task-title { color: var(--text-faint); text-decoration: line-through; }
+  .task-meta { display: flex; gap: 10px; align-items: center; margin-top: 4px; flex-wrap: wrap; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 5px; font-weight: 500; }
+  .b-easy { background: rgba(78,192,122,.15); color: var(--easy); }
+  .b-medium { background: rgba(224,177,63,.15); color: var(--medium); }
+  .b-hard { background: rgba(224,83,63,.15); color: var(--hard); }
+  .b-time { background: var(--panel-2); color: var(--text-dim); border: 1px solid var(--border); }
+  .task-link { font-size: 12px; color: var(--text-dim); text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+  .task-link:hover { color: var(--accent); }
+  .note { font-size: 12.5px; color: var(--text-faint); margin-top: 3px; }
+
+  .day-total { font-size: 12px; color: var(--text-faint); font-weight: 400; margin-left: 8px; }
+  .celebrate { text-align: center; padding: 40px 20px; color: var(--text-dim); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title">
+      <h1>FreeCAD Prep Sheet — Learn from A to Z</h1>
+      <p>3-day crash plan (4h + 10h + 10h) to master mechanical-parts CAD before your job starts Monday.</p>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <button class="reset-btn" id="resetBtn">↺ Reset</button>
+      <div class="updated" id="updated">Not started yet</div>
+    </div>
+  </header>
+
+  <div class="progress-card">
+    <div class="ring-wrap">
+      <div class="ring">
+        <svg width="64" height="64">
+          <circle cx="32" cy="32" r="28" fill="none" stroke="var(--border)" stroke-width="6"/>
+          <circle id="ringFill" cx="32" cy="32" r="28" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" stroke-dasharray="176" stroke-dashoffset="176"/>
+        </svg>
+        <div class="ring-pct" id="ringPct">0%</div>
+      </div>
+      <div>
+        <div class="overall-label">Overall progress</div>
+        <div class="overall-count"><span id="doneCount">0</span> <span>/ <span id="totalCount">0</span></div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="dot" style="background:var(--easy)"></span> Foundations <span class="num" id="easyDone">0</span><span class="den">/<span id="easyTot">0</span></span></div>
+      <div class="stat"><span class="dot" style="background:var(--medium)"></span> Core <span class="num" id="medDone">0</span><span class="den">/<span id="medTot">0</span></span></div>
+      <div class="stat"><span class="dot" style="background:var(--hard)"></span> Advanced <span class="num" id="hardDone">0</span><span class="den">/<span id="hardTot">0</span></span></div>
+    </div>
+  </div>
+
+  <div id="sections"></div>
+</div>
+
+<script>
+const DATA = [
+  {
+    id: "d1",
+    day: "Day 1 · 4 hrs",
+    title: "Setup + Sketcher foundations",
+    tasks: [
+      { t: "Install FreeCAD (freecad.org) — get v1.0 or newer, NOT 0.20", d: "easy", time: "20 min", note: "Newer versions have the native Assembly workbench you'll need on Day 3.", link: "https://www.freecad.org/downloads.php", linktext: "download" },
+      { t: "Watch the full Ultimate Beginners Crash Course (1 hr) as an overview", d: "easy", time: "60 min", note: "Watch once to see the whole workflow, then re-do sections hands-on below.", link: "https://www.youtube.com/watch?v=9cqs3oTzpac", linktext: "1 hr crash course" },
+      { t: "Learn navigation: navigation cube, mouse pan/rotate/zoom, view presets", d: "easy", time: "20 min" },
+      { t: "Understand the interface: workbench switcher, tree view, property panel", d: "easy", time: "20 min", link: "https://www.youtube.com/playlist?list=PLWuyJLVUNtc0nfcOMOrfKuZrC3tp9pEF_", linktext: "beginners playlist" },
+      { t: "Set Part Design as default workflow in preferences", d: "easy", time: "10 min" },
+      { t: "Sketcher: draw lines, rectangles, circles, arcs, slots", d: "easy", time: "45 min" },
+      { t: "Constraints intro: coincident, horizontal/vertical, parallel, perpendicular", d: "medium", time: "30 min", note: "Constraints are 70% of the whole skill — go slow here." },
+      { t: "Dimensional constraints — get a simple sketch fully constrained (green)", d: "medium", time: "35 min", note: "'Fully constrained' = the sketch turns green. This is the goal every time." },
+    ]
+  },
+  {
+    id: "d2",
+    day: "Day 2 · 10 hrs",
+    title: "Sketcher mastery + all of Part Design",
+    tasks: [
+      { t: "Finish constraints: equal, symmetric, construction lines", d: "medium", time: "60 min", link: "https://www.youtube.com/playlist?list=PLWuyJLVUNtc0nfcOMOrfKuZrC3tp9pEF_", linktext: "sketcher lessons" },
+      { t: "External geometry + sketching on existing 3D faces", d: "medium", time: "60 min" },
+      { t: "DRILL: draw 8–10 shapes from memory, fully constrain each", d: "medium", time: "60 min", note: "Under-constrained sketches are the #1 beginner failure. Build the reflex now." },
+      { t: "Part Design core: Pad (extrude) + Pocket (cut)", d: "medium", time: "60 min", link: "https://www.youtube.com/watch?v=9cqs3oTzpac", linktext: "crash course ref" },
+      { t: "Part Design core: Revolve + Groove", d: "medium", time: "60 min" },
+      { t: "Fillet, Chamfer, Draft", d: "medium", time: "60 min" },
+      { t: "Linear pattern, Polar pattern, Mirror", d: "hard", time: "60 min" },
+      { t: "Datum planes and datum axes", d: "hard", time: "45 min", note: "Sketch on datum planes, not random faces — keeps the model editable later." },
+      { t: "Build 3 complete parts start-to-finish (bracket, flanged pipe, knob)", d: "hard", time: "90 min" },
+      { t: "CHALLENGE: model a TooTallToby part fully from memory, no notes", d: "hard", time: "45 min", link: "https://www.youtube.com/watch?v=Kd9BMpwlNGU", linktext: "TooTallToby FreeCAD" },
+    ]
+  },
+  {
+    id: "d3",
+    day: "Day 3 · 10 hrs",
+    title: "Assembly, export, drawings + consolidate",
+    tasks: [
+      { t: "Assembly workbench: insert parts, ground a base part", d: "hard", time: "90 min", note: "Native/new — ignore older A2plus add-on assembly tutorials.", link: "https://www.youtube.com/watch?v=qVp4GX_z110", linktext: "assembly in 30 min" },
+      { t: "Joints: fixed, revolute, slider constraints", d: "hard", time: "90 min", link: "https://www.youtube.com/watch?v=qVp4GX_z110", linktext: "assembly crash course" },
+      { t: "Build a small multi-part assembly (caster or hinge)", d: "hard", time: "60 min" },
+      { t: "Export for 3D printing: STEP (editable) vs STL (slicing)", d: "medium", time: "45 min", note: "The Zero-to-3D-print course covers export + slicer.", link: "https://www.youtube.com/watch?v=23LzQS5eJ1I", linktext: "zero to 3D print" },
+      { t: "Mesh resolution settings for clean STL exports", d: "medium", time: "45 min" },
+      { t: "TechDraw: generate a 2D drawing with views from a 3D part", d: "hard", time: "60 min", note: "Employers love this — technical drawings with dimensions.", link: "https://www.youtube.com/results?search_query=FreeCAD+1.0+TechDraw+beginners+tutorial", linktext: "TechDraw tutorials" },
+      { t: "TechDraw: add dimensions and annotations", d: "hard", time: "60 min" },
+      { t: "CONSOLIDATE: re-model your hardest Day 2 part from scratch, timed", d: "hard", time: "60 min" },
+      { t: "Debugging reflexes: fix under-constrained sketch, recompute, edit earlier features", d: "medium", time: "45 min", note: "Watch for topological naming issues when editing earlier features." },
+      { t: "Skim FreeCAD wiki 'Getting Started' + note weak spots", d: "easy", time: "45 min", link: "https://wiki.freecad.org/Getting_started", linktext: "official wiki" },
+    ]
+  }
+];
+
+const KEY = "freecad_prep_progress_v1";
+let state = {};
+try { const r = window.storage ? null : localStorage.getItem(KEY); if (r) state = JSON.parse(r); } catch(e){}
+
+async function loadState() {
+  if (window.storage) {
+    try { const r = await window.storage.get(KEY); if (r && r.value) state = JSON.parse(r.value); } catch(e){}
+  }
+  render();
+}
+async function saveState() {
+  const payload = JSON.stringify(state);
+  if (window.storage) { try { await window.storage.set(KEY, payload); } catch(e){} }
+  else { try { localStorage.setItem(KEY, payload); } catch(e){} }
+}
+
+const collapsed = {};
+
+function taskKey(sid, i){ return sid + "_" + i; }
+
+function render() {
+  const cont = document.getElementById("sections");
+  cont.innerHTML = "";
+  let totalDone=0, total=0;
+  let diff = { easy:[0,0], medium:[0,0], hard:[0,0] };
+
+  DATA.forEach(sec => {
+    let secDone=0;
+    sec.tasks.forEach((task,i) => {
+      total++; diff[task.d][1]++;
+      if (state[taskKey(sec.id,i)]) { totalDone++; secDone++; diff[task.d][0]++; }
+    });
+    const secEl = document.createElement("div");
+    secEl.className = "section" + (collapsed[sec.id] ? " collapsed" : "");
+    const pct = sec.tasks.length ? Math.round(secDone/sec.tasks.length*100) : 0;
+    secEl.innerHTML = `
+      <div class="section-head" data-sec="${sec.id}">
+        <span class="chev">▼</span>
+        <div class="section-title"><span class="day-tag">${sec.day}</span>${sec.title}</div>
+        <div class="mini-bar"><div class="mini-bar-fill" style="width:${pct}%"></div></div>
+        <div class="section-count">${secDone} / ${sec.tasks.length}</div>
+      </div>
+      <div class="tasks">
+        ${sec.tasks.map((task,i) => {
+          const done = state[taskKey(sec.id,i)];
+          const bcls = task.d==="easy"?"b-easy":task.d==="medium"?"b-medium":"b-hard";
+          const blabel = task.d==="easy"?"Foundations":task.d==="medium"?"Core":"Advanced";
+          return `<div class="task ${done?"done":""}">
+            <input type="checkbox" class="cb" data-k="${taskKey(sec.id,i)}" ${done?"checked":""}>
+            <div class="task-body">
+              <div class="task-title">${task.t}</div>
+              <div class="task-meta">
+                <span class="badge ${bcls}">${blabel}</span>
+                <span class="badge b-time">${task.time}</span>
+                ${task.link?`<a class="task-link" href="${task.link}" target="_blank">▶ ${task.linktext||"tutorial"}</a>`:""}
+              </div>
+              ${task.note?`<div class="note">💡 ${task.note}</div>`:""}
+            </div>
+          </div>`;
+        }).join("")}
+      </div>`;
+    cont.appendChild(secEl);
+  });
+
+  document.getElementById("doneCount").textContent = totalDone;
+  document.getElementById("totalCount").textContent = total;
+  const opct = total ? Math.round(totalDone/total*100) : 0;
+  document.getElementById("ringPct").textContent = opct + "%";
+  const circ = 2*Math.PI*28;
+  document.getElementById("ringFill").style.strokeDashoffset = circ*(1 - totalDone/total);
+  document.getElementById("easyDone").textContent = diff.easy[0];
+  document.getElementById("easyTot").textContent = diff.easy[1];
+  document.getElementById("medDone").textContent = diff.medium[0];
+  document.getElementById("medTot").textContent = diff.medium[1];
+  document.getElementById("hardDone").textContent = diff.hard[0];
+  document.getElementById("hardTot").textContent = diff.hard[1];
+
+  if (totalDone>0) {
+    const now = new Date();
+    document.getElementById("updated").textContent = "Last updated: " + now.toLocaleDateString(undefined,{month:"short",day:"numeric"}) + " " + now.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"});
+  }
+
+  document.querySelectorAll(".cb").forEach(cb => {
+    cb.addEventListener("change", () => {
+      state[cb.dataset.k] = cb.checked;
+      saveState(); render();
+    });
+  });
+  document.querySelectorAll(".section-head").forEach(h => {
+    h.addEventListener("click", e => {
+      if (e.target.closest(".cb")) return;
+      const s = h.dataset.sec;
+      collapsed[s] = !collapsed[s];
+      render();
+    });
+  });
+}
+
+document.getElementById("resetBtn").addEventListener("click", async () => {
+  if (confirm("Reset all progress?")) { state = {}; await saveState(); render(); }
+});
+
+loadState();
+</script>
+</body>
+</html>
